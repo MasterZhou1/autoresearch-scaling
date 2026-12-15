@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+title: "Scaling Laws for Autoresearch Agents"
+message: "If you use this codebase or trajectory corpus, please cite the accompanying paper."
+type: software
+license: MIT
+repository-code: "https://github.com/MasterZhou1/autoresearch-scaling"
+url: "https://nonlinearity.net/autoresearch-scaling"
+authors:
+  - family-names: Zhou
+    given-names: Yufa
+    affiliation: "Nonlinearity; Duke University"
+  - family-names: Zhang
+    given-names: Zeyi
+    affiliation: "Nonlinearity; UC Berkeley; Lawrence Berkeley National Laboratory"
+  - family-names: Chen
+    given-names: Hao Mark
+    affiliation: "Nonlinearity; Imperial College London"
+  - family-names: Li
+    given-names: Yu
+    affiliation: "George Washington University"
+  - family-names: Shi
+    given-names: Zhiyi
+    affiliation: "Harvard University; UIUC"
+  - family-names: Chan
+    given-names: Kwan Kin
+    affiliation: "Independent Researcher"
+  - family-names: Mao
+    given-names: Yu
+    affiliation: "Independent Researcher"
+  - family-names: Zhang
+    given-names: Anru R.
+    affiliation: "Duke University"
+preferred-citation:
+  type: article
+  title: "Scaling Laws for Autoresearch Agents"
+  year: 2026
+  url: "https://arxiv.org/abs/2612.XXXXX"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.XXXXX"
+      description: "arXiv preprint (cs.AI)"
+  authors:
+    - family-names: Zhou
+      given-names: Yufa
+    - family-names: Zhang
+      given-names: Zeyi
+    - family-names: Chen
+      given-names: Hao Mark
+    - family-names: Li
+      given-names: Yu
+    - family-names: Shi
+      given-names: Zhiyi
+    - family-names: Chan
+      given-names: Kwan Kin
+    - family-names: Mao
+      given-names: Yu
+    - family-names: Zhang
+      given-names: Anru R.

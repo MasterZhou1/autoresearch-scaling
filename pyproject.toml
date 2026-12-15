@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autoresearch-scaling"
+version = "0.1.0"
+description = "Minimal autoresearch harness, controlled benchmarks, and scaling-law analysis tools for Scaling Laws for Autoresearch Agents."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Yufa Zhou" },
+    { name = "Zeyi Zhang" },
+    { name = "Hao Mark Chen" },
+    { name = "Yu Li" },
+    { name = "Zhiyi Shi" },
+    { name = "Kwan Kin Chan" },
+    { name = "Yu Mao" },
+    { name = "Anru R. Zhang" },
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "pyarrow>=14.0",
+    "datasets>=2.18",
+    "huggingface-hub>=0.23",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://nonlinearity.net/autoresearch-scaling"
+Repository = "https://github.com/MasterZhou1/autoresearch-scaling"
+Dataset = "https://huggingface.co/datasets/MasterZhou/autoresearch-scaling"
+
+[tool.setuptools.packages.find]
+include = ["ars*", "tasks*", "analysis*", "scripts*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

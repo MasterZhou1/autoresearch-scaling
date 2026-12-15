@@ -1,0 +1,109 @@
+<div align="center">
+
+# Scaling Laws for Autoresearch Agents
+
+**Yufa Zhou**<sup>1,2</sup> &middot; **Zeyi Zhang**<sup>1,3,4</sup> &middot; **Hao Mark Chen**<sup>1,5</sup> &middot; **Yu Li**<sup>6</sup><br>
+**Zhiyi Shi**<sup>7,8</sup> &middot; **Kwan Kin Chan**<sup>9</sup> &middot; **Yu Mao**<sup>9</sup> &middot; **Anru R. Zhang**<sup>2</sup>
+
+<sup>1</sup>Nonlinearity &ensp; <sup>2</sup>Duke University &ensp; <sup>3</sup>UC Berkeley &ensp; <sup>4</sup>Lawrence Berkeley National Laboratory &ensp; <sup>5</sup>Imperial College London<br>
+<sup>6</sup>George Washington University &ensp; <sup>7</sup>Harvard University &ensp; <sup>8</sup>UIUC &ensp; <sup>9</sup>Independent Researcher
+
+<br>
+
+[![Paper](https://img.shields.io/badge/Paper-arXiv:2612.XXXXX-1F4E79?style=flat-square)](https://arxiv.org/abs/2612.XXXXX)
+[![Project Page](https://img.shields.io/badge/Project_Page-nonlinearity.net-2C5282?style=flat-square)](https://nonlinearity.net/autoresearch-scaling)
+[![Dataset](https://img.shields.io/badge/Dataset-Hugging_Face-374151?style=flat-square)](https://huggingface.co/datasets/MasterZhou/autoresearch-scaling)
+[![License](https://img.shields.io/badge/License-MIT-4B5563?style=flat-square)](LICENSE)
+
+<br>
+
+<img src="assets/fig_teaser.png" alt="Scaling Laws for Autoresearch Agents: Depth power law in generated tokens, Width 1/N hard edge, and 4x out-of-sample forecasts" width="96%">
+
+</div>
+
+---
+
+Across 1,473 controlled autoresearch runs and 32 public benchmarks, autonomous coding agents iterating under an executable verifier obey three scaling laws along **depth**, **reach**, and **width**.
+
+| Artifact | What it is | Link |
+|---|---|---|
+| **Code** | Fixed harness, 4 controlled tasks, scaling-law estimators | This repository |
+| **Data** | 1,473 controlled runs, full scrubbed transcripts, best code (2.86 GB, rev `v1.0`) | [Hugging Face](https://huggingface.co/datasets/MasterZhou/autoresearch-scaling) |
+| **Viewer** | 18 curated trajectories with synchronized charts and Python diffs | [Project Page](https://nonlinearity.net/autoresearch-scaling/trajectories/) |
+
+## Quick Start
+
+Install in editable mode and run the offline test suite (verifies local task judges, noise injection, harness modules, and scaling-law estimators without network access):
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+Download the pinned `v1.0` Parquet manifests (~7 MB, all 1,473 study runs and 52,875 experiments) and reproduce the headline Depth, Reach, and Width fits:
+
+```bash
+python scripts/download_dataset.py --out data/hf_dataset --subset manifest
+python scripts/reproduce_laws.py --data data/hf_dataset
+```
+
+You can also run `python scripts/reproduce_laws.py --download` to fetch automatically, or `python scripts/reproduce_laws.py --demo` for an offline synthetic verification.
+
+### Running live agents
+
+Live runs require the **Claude Code** (`claude`) or **Codex** (`codex`) CLI installed on `PATH`, plus `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`. Start a local CPU judge worker and launch the controller:
+
+```bash
+python -m ars.worker --task vliw --state worker_state
+python -m ars.controller SPEC.json --workers http://127.0.0.1:PORT
+```
+
+For budget planning, a 30-round Claude Haiku 5.5 VLIW session costs roughly **$6** at provider list rates (the full 1,473-run controlled corpus totaled $11.8k in list-price spend across priced models).
+
+---
+
+## Three Scaling Laws
+
+- **Depth (effective-work power law).** Counting cumulative generated tokens $W$ (thinking plus visible output) removes 91% to 99% cached history re-reads and effort decay, collapsing single sessions and context refreshes onto $L(W) = L^\star_\pi + c_W W^{-\alpha_W}$ with $\alpha_W = 1 / (\beta + \gamma - 1)$. Fitted strictly to stopped sessions, the curve forecasts unseen refreshes $8\times$ ahead on Haiku and $5.5\times$ ahead on Sonnet within 1% of total runtime (and $4\times$ ahead in rounds).
+- **Reach (breakthrough factorization into limiting floors).** Factoring $\mathbb{P}(\mathrm{breakthrough}) = \mathbb{P}(\mathrm{attempt})\,\mathbb{P}(\mathrm{propose}\mid\mathrm{attempt})\,\mathbb{P}(\mathrm{execute}\mid\mathrm{propose})$ via paired branches from identical stalled commits separates a **session floor** (cleared by clean context refreshes), an **idea floor** (cleared by out-of-session review, even from the same model), and an **execution floor** (cleared by richer tools or a stronger model).
+- **Width (hard-edge scaling in parallel agents).** Independent best-of-$N$ runs stall against a fixed-depth hard edge $L(N) \approx L_{\mathrm{edge}} + c_N N^{-\alpha_N}$, closing the gap as $1/N$ whenever runs reach that edge with positive density. Refreshes, out-of-session review, and small solution-sharing teams cross that edge at test time.
+
+<p align="center">
+  <img src="assets/fig_frame.png" alt="Research as optimization in program space along depth, reach, and width" width="94%">
+</p>
+
+---
+
+## Repository Structure
+
+```text
+autoresearch-scaling/
+├── ars/        # Minimal fixed autoresearch harness (controller, runners, workspace, journal, mechanisms, noise, audit)
+├── tasks/      # Controlled benchmarks and exact verifiers: vliw (+ variants), ahc014, telemetry, nanochat
+├── vendor/     # Pinned upstream Anthropic VLIW take-home and Karpathy's autoresearch baselines
+├── analysis/   # Standalone Depth, Reach, and Width scaling-law estimators and run-journal summarizer
+├── scripts/    # Dataset downloader (pinned to HF v1.0) and headline scaling-law reproduction CLI
+├── tests/      # Self-contained offline pytest suite for task judges, noise injection, harness modules, and fits
+└── assets/     # Paper teaser and framework figures
+```
+
+---
+
+## Acknowledgments
+
+The single-GPU `nanochat` training task builds directly on Andrej Karpathy's [`autoresearch`](https://github.com/karpathy/autoresearch) repository (MIT, pinned under `vendor/autoresearch/`), and the VLIW kernel task builds on Anthropic's [`original_performance_takehome`](https://github.com/anthropics/original_performance_takehome) (pinned under `vendor/vliw-takehome/`).
+
+## Citation
+
+```bibtex
+@misc{zhou2026autoresearchscaling,
+  title         = {Scaling Laws for Autoresearch Agents},
+  author        = {Zhou, Yufa and Zhang, Zeyi and Chen, Hao Mark and Li, Yu and
+                   Shi, Zhiyi and Chan, Kwan Kin and Mao, Yu and Zhang, Anru R.},
+  year          = {2026},
+  eprint        = {2612.XXXXX},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2612.XXXXX}
+}
+```
