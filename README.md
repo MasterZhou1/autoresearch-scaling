@@ -10,7 +10,7 @@
 
 <br>
 
-[![Paper](https://img.shields.io/badge/Paper-arXiv:2612.XXXXX-1F4E79?style=flat-square)](https://arxiv.org/abs/2612.XXXXX)
+[![Paper](https://img.shields.io/badge/Paper-PDF-1F4E79?style=flat-square)](paper.pdf)
 [![Project Page](https://img.shields.io/badge/Project_Page-nonlinearity.net-2C5282?style=flat-square)](https://nonlinearity.net/autoresearch-scaling)
 [![Dataset](https://img.shields.io/badge/Dataset-Hugging_Face-374151?style=flat-square)](https://huggingface.co/datasets/MasterZhou/autoresearch-scaling)
 [![License](https://img.shields.io/badge/License-MIT-4B5563?style=flat-square)](LICENSE)
@@ -23,13 +23,14 @@
 
 ---
 
-Across 1,473 controlled autoresearch runs and 32 public benchmarks, autonomous coding agents iterating under an executable verifier obey three scaling laws along **depth**, **reach**, and **width**.
+Why does extra compute sometimes drive steady scientific progress and sometimes barely move the metric? Viewing **research as optimization** in program space across 1,473 controlled runs and 32 public benchmarks separates scaling *within* a fixed capability boundary from *shifting* that boundary itself, governed by three predictable scaling laws along **depth**, **reach**, and **width**.
 
 | Artifact | What it is | Link |
 |---|---|---|
+| **Paper** | Full technical report (PDF, 45 pp.) | [`paper.pdf`](paper.pdf) / [Project Page](https://nonlinearity.net/autoresearch-scaling) |
 | **Code** | Fixed harness, 4 controlled tasks, scaling-law estimators | This repository |
 | **Data** | 1,473 controlled runs, full scrubbed transcripts, best code (2.86 GB, rev `v1.0`) | [Hugging Face](https://huggingface.co/datasets/MasterZhou/autoresearch-scaling) |
-| **Viewer** | 18 curated trajectories with synchronized charts and Python diffs | [Project Page](https://nonlinearity.net/autoresearch-scaling/trajectories/) |
+| **Viewer** | 18 curated trajectories with synchronized charts and Python diffs | [Trajectory Viewer](https://nonlinearity.net/autoresearch-scaling/trajectories/) |
 
 ## Quick Start
 
@@ -78,6 +79,7 @@ For budget planning, a 30-round Claude Haiku 5.5 VLIW session costs roughly **$6
 
 ```text
 autoresearch-scaling/
+├── paper.pdf   # Full technical report (direct PDF)
 ├── ars/        # Minimal fixed autoresearch harness (controller, runners, workspace, journal, mechanisms, noise, audit)
 ├── tasks/      # Controlled benchmarks and exact verifiers: vliw (+ variants), ahc014, telemetry, nanochat
 ├── vendor/     # Pinned upstream Anthropic VLIW take-home and Karpathy's autoresearch baselines
@@ -97,13 +99,12 @@ The single-GPU `nanochat` training task builds directly on Andrej Karpathy's [`a
 
 ```bibtex
 @misc{zhou2026autoresearchscaling,
-  title         = {Scaling Laws for Autoresearch Agents},
-  author        = {Zhou, Yufa and Zhang, Zeyi and Chen, Hao Mark and Li, Yu and
-                   Shi, Zhiyi and Chan, Kwan Kin and Mao, Yu and Zhang, Anru R.},
-  year          = {2026},
-  eprint        = {2612.XXXXX},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.AI},
-  url           = {https://arxiv.org/abs/2612.XXXXX}
+  title        = {Scaling Laws for Autoresearch Agents},
+  author       = {Zhou, Yufa and Zhang, Zeyi and Chen, Hao Mark and Li, Yu and
+                  Shi, Zhiyi and Chan, Kwan Kin and Mao, Yu and Zhang, Anru R.},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Preprint, \url{https://nonlinearity.net/autoresearch-scaling}},
+  url          = {https://github.com/MasterZhou1/autoresearch-scaling}
 }
 ```

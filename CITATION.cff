@@ -31,14 +31,11 @@ authors:
     given-names: Anru R.
     affiliation: "Duke University"
 preferred-citation:
-  type: article
+  type: report
   title: "Scaling Laws for Autoresearch Agents"
   year: 2026
-  url: "https://arxiv.org/abs/2612.XXXXX"
-  identifiers:
-    - type: other
-      value: "arXiv:2612.XXXXX"
-      description: "arXiv preprint (cs.AI)"
+  month: 12
+  url: "https://nonlinearity.net/autoresearch-scaling/paper.pdf"
   authors:
     - family-names: Zhou
       given-names: Yufa
