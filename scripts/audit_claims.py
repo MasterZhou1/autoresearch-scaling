@@ -252,9 +252,22 @@ def run_audit(data_dir: Path) -> None:
     t_free = fit_width_hard_edge(ns_f, t_bon, lower_is_better=True, fixed_reciprocal=False)
     t_log = fit_width_log_linear(ns_f, t_bon, lower_is_better=True)
     print(
-        f"  Telemetry 16 sessions:     min={tel_w.min():.1f} B | "
+        f"  Telemetry 16 sessions (HF per-run sealed, 5 N pts): min={tel_w.min():.1f} B | "
         f"free edge={t_free.edge:.1f} B (alpha={t_free.alpha:.2f}, RMSE {t_free.rmse:.2f}) | "
         f"1/N edge={t_rec.edge:.1f} B (RMSE {t_rec.rmse:.2f} vs log-lin {t_log.rmse:.2f})"
+    )
+    # Table E1 common 100-log sealed evaluation of tw-1..16 at S=30 across full N=1..16:
+    tel_common_100 = np.array([
+        7530.6, 7146.6, 7125.4, 7481.3, 7433.5, 7410.4, 7303.2, 7388.6,
+        7320.6, 7535.9, 7148.9, 7404.4, 7304.8, 7163.6, 7149.0, 7457.3,
+    ])
+    ns_all = np.arange(1, 17, dtype=int)
+    ns_all_f, tc_bon = exact_best_of_n(tel_common_100, ns_all, lower_is_better=True)
+    tc_free = fit_width_hard_edge(ns_all_f, tc_bon, lower_is_better=True, fixed_reciprocal=False)
+    tc_log = fit_width_log_linear(ns_all_f, tc_bon, lower_is_better=True)
+    print(
+        f"  Telemetry 16 sessions (100-log common suite, N=1..16, Table E1): min={tel_common_100.min():.1f} B | "
+        f"free edge={tc_free.edge:.1f} B (alpha={tc_free.alpha:.2f}, RMSE {tc_free.rmse:.2f} vs log-lin {tc_log.rmse:.2f})"
     )
 
 
