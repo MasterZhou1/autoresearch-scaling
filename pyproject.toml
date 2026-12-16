@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "autoresearch-scaling"
-version = "0.1.0"
+version = "1.2.0"
 description = "Minimal autoresearch harness, controlled benchmarks, and scaling-law analysis tools for Scaling Laws for Autoresearch Agents."
 readme = "README.md"
 license = { file = "LICENSE" }

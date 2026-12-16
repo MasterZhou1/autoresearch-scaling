@@ -24,16 +24,16 @@
 
 ---
 
-Why does extra compute sometimes drive steady scientific progress and sometimes barely move the metric? Viewing **research as optimization** in program space across 1,473 controlled runs and 32 public benchmarks separates scaling *within* a fixed capability boundary from *shifting* that boundary itself, governed by three predictable scaling laws along **depth**, **reach**, and **width**.
+Why does extra compute sometimes drive steady scientific progress and sometimes barely move the metric? Viewing **research as optimization** in program space across 1,426 controlled core runs (1,473 total with `nanochat`) and 32 public benchmarks separates scaling *within* a fixed capability boundary from *shifting* that boundary itself, governed by three predictable scaling laws along **depth**, **reach**, and **width**.
 
 | Artifact | What it is | Link |
 |---|---|---|
-| **Paper** | Full technical report (PDF, 45 pp.) | [`paper.pdf`](paper.pdf) / [Project Page](https://nonlinearity.net/autoresearch-scaling) |
-| **Audit Map & Prompts** | Claim-to-evidence index ($p$-values, CIs, cohorts) and verbatim harness/intervention prompts | [`docs/claim-evidence-map.md`](docs/claim-evidence-map.md) / [`docs/prompts.md`](docs/prompts.md) |
+| **Paper** | Full technical report (PDF) | [`paper.pdf`](paper.pdf) / [Project Page](https://nonlinearity.net/autoresearch-scaling) |
+| **Audit Map & Tables** | Claim-to-evidence index, supplementary appendix tables, and verbatim harness/intervention prompts | [`docs/claim-evidence-map.md`](docs/claim-evidence-map.md) / [`docs/supplementary-tables.md`](docs/supplementary-tables.md) / [`docs/prompts.md`](docs/prompts.md) |
 | **Code & Scripts** | Fixed harness, 4 controlled tasks, scaling-law estimators, claim audit & figure scripts | This repository |
 | **Data** | 1,473 controlled runs, full scrubbed transcripts, best code (2.86 GB, rev `v1.0`) | [Hugging Face](https://huggingface.co/datasets/MasterZhou/autoresearch-scaling) |
-| **Archive DOI** | Permanent CERN Zenodo snapshot (`v1.0.0`, Dec 16, 2026) | [`10.5281/zenodo.25282241`](https://doi.org/10.5281/zenodo.25282241) |
-| **Viewer** | 18 curated trajectories with synchronized charts and Python diffs | [Trajectory Viewer](https://nonlinearity.net/autoresearch-scaling/trajectories/) |
+| **Archive DOI** | Permanent CERN Zenodo archive (concept DOI, resolves to latest release) | [`10.5281/zenodo.25282241`](https://doi.org/10.5281/zenodo.25282241) |
+| **Viewer** | 12 curated trajectories (including a 4-agent sharing team relay) with synchronized charts and Python diffs | [Trajectory Viewer](https://nonlinearity.net/autoresearch-scaling/trajectories/) |
 
 ## Quick Start
 
@@ -44,12 +44,14 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Download the pinned `v1.0` Parquet manifests (~7 MB, all 1,473 study runs and 52,875 experiments) and reproduce the headline Depth, Reach, and Width fits, paired statistical audit, and core scaling figures:
+Download the pinned `v1.0` Parquet manifests (~7 MB, all 1,473 study runs and 52,875 experiments) and reproduce the headline Depth, Reach, and Width fits, paired statistical audit, schedule transfer (Table B3), external 18-cell disjoint holdouts (Table G4/G5), and core scaling figures:
 
 ```bash
 python scripts/download_dataset.py --out data/hf_dataset --subset manifest
 python scripts/reproduce_laws.py --data data/hf_dataset
 python scripts/audit_claims.py --data data/hf_dataset
+python scripts/reproduce_schedule_transfer.py --data data/hf_dataset
+python scripts/reproduce_external_disjoint.py
 python scripts/figures/reproduce_figures.py --data data/hf_dataset --out outputs/figures
 ```
 
@@ -70,7 +72,7 @@ For budget planning, a 30-round Claude Haiku 5.5 VLIW session costs roughly **US
 
 ## Three Scaling Laws
 
-- **Depth (effective-work power law).** Counting cumulative generated tokens $W$ (thinking plus visible output) removes 91% to 99% cached history re-reads and effort decay, collapsing single sessions and context refreshes onto $L(W) = L^\star_\pi + c_W W^{-\alpha_W}$ with $\alpha_W = 1 / (\beta + \gamma - 1)$. Fitted strictly to stopped sessions, the curve forecasts unseen refreshes $8\times$ ahead on Haiku and $5.5\times$ ahead on Sonnet within 1% of total runtime (and $4\times$ ahead in rounds).
+- **Depth (effective-work power law).** Counting cumulative generated tokens $W$ (thinking plus visible output) removes 91% to 99% cached history re-reads and effort decay, collapsing single sessions and context refreshes onto $L(W) = L^\star_\pi + c_W W^{-\alpha_W}$ with $\alpha_W = 1 / (q - 1)$ (where $q = 1.98 \pm 0.07$ is the single-round mean-drift elasticity, predicting $\alpha_W = 1.03$). Fitted strictly to stopped sessions, the curve forecasts unseen refreshes $8\times$ ahead on Haiku and $5.5\times$ ahead on Sonnet within ~1% of kernel runtime (and $4\times$ ahead in rounds).
 - **Reach (breakthrough factorization into limiting floors).** Factoring $\mathbb{P}(\mathrm{breakthrough}) = \mathbb{P}(\mathrm{attempt})\,\mathbb{P}(\mathrm{propose}\mid\mathrm{attempt})\,\mathbb{P}(\mathrm{execute}\mid\mathrm{propose})$ via paired branches from identical stalled commits separates a **session floor** (cleared by clean context refreshes), an **idea floor** (cleared by out-of-session review, even from the same model), and an **execution floor** (cleared by richer tools or a stronger model).
 - **Width (hard-edge scaling in parallel agents).** Independent best-of-$N$ runs stall against a fixed-depth hard edge $L(N) \approx L_{\mathrm{edge}} + c_N N^{-\alpha_N}$, closing the gap as $1/N$ whenever runs reach that edge with positive density. Refreshes, out-of-session review, and small solution-sharing teams cross that edge at test time.
 
@@ -85,15 +87,30 @@ For budget planning, a 30-round Claude Haiku 5.5 VLIW session costs roughly **US
 ```text
 autoresearch-scaling/
 ├── paper.pdf   # Full technical report (direct PDF)
-├── docs/       # Claim-to-evidence audit map (claim-evidence-map.md) and verbatim harness/intervention prompts (prompts.md)
+├── docs/       # Claim-to-evidence map, supplementary appendix tables (supplementary-tables.md), and verbatim prompts (prompts.md)
+├── data/       # Pinned external solo scores (wang_solo_scores.csv, CC BY 4.0) and Telemetry 100-log common-suite rescore (telemetry_common100.csv)
 ├── ars/        # Minimal fixed autoresearch harness (controller, runners, workspace, journal, mechanisms, noise, audit)
 ├── tasks/      # Controlled benchmarks and exact verifiers: vliw (+ variants), ahc014, telemetry, nanochat
 ├── vendor/     # Pinned upstream Anthropic VLIW take-home and Karpathy's autoresearch baselines
 ├── analysis/   # Standalone Depth, Reach, and Width scaling-law estimators and run-journal summarizer
-├── scripts/    # Dataset downloader (HF v1.0), scaling-law reproduction, claim audit, and figure scripts (scripts/figures/)
+├── scripts/    # Dataset downloader (HF v1.0), scaling-law reproduction, Table B3 transfer, external §7 holdouts, claim audit, and figure scripts
 ├── tests/      # Self-contained offline pytest suite for task judges, noise injection, harness modules, and fits
 └── assets/     # Paper teaser and framework figures
 ```
+
+### Paper-to-Repository Index
+
+Every pointer to "our released repository" across the technical report maps directly to an artifact below:
+
+| Paper Section | Referenced Material | Location |
+|---|---|---|
+| **§3, App. A** | Task generators, exact verifiers, sealed suites, and run census | `tasks/`, `ars/`, `scripts/audit_claims.py`, [HF `v1.0`](https://huggingface.co/datasets/MasterZhou/autoresearch-scaling) |
+| **App. B.3 (Table B3)** | Frozen schedule-transfer baseline parameters and micro-ODE script | [`scripts/reproduce_schedule_transfer.py`](scripts/reproduce_schedule_transfer.py), [`docs/supplementary-tables.md`](docs/supplementary-tables.md) |
+| **App. C.2–C.3** | Telemetry decode-rule checks, multi-cap adaptive replays, single-run `r5 -> r20` replays | [`docs/supplementary-tables.md`](docs/supplementary-tables.md), [`docs/claim-evidence-map.md`](docs/claim-evidence-map.md) |
+| **App. D.1–D.5** | Verbatim prompts, 7 null-control arms, prospective stall costs, Astra upgrade allocation | [`docs/prompts.md`](docs/prompts.md), [`docs/supplementary-tables.md`](docs/supplementary-tables.md) |
+| **App. E.1–E.4** | Combined 32-session VLIW edge, Telemetry 100-log edge, 240-round budget-split replay | [`scripts/audit_claims.py`](scripts/audit_claims.py), [`data/telemetry_common100.csv`](data/telemetry_common100.csv), [`docs/supplementary-tables.md`](docs/supplementary-tables.md) |
+| **App. F** | Cross-family Codex GPT-6.2 Sol level transfer and zero-shot log-likelihood tables | [`docs/supplementary-tables.md`](docs/supplementary-tables.md) |
+| **App. G.1–G.3** | Wang et al. 18-cell disjoint 16-pilot splits (1,803 agents), `36d/49` gain formula, FrontierAI4S summary | [`data/wang_solo_scores.csv`](data/wang_solo_scores.csv), [`scripts/reproduce_external_disjoint.py`](scripts/reproduce_external_disjoint.py), [`docs/supplementary-tables.md`](docs/supplementary-tables.md) |
 
 ---
 
@@ -112,6 +129,7 @@ The single-GPU `nanochat` training task builds directly on Andrej Karpathy's [`a
   type        = {Technical Report},
   year        = {2026},
   month       = dec,
+  doi         = {10.5281/zenodo.25282241},
   url         = {https://nonlinearity.net/autoresearch-scaling}
 }
 ```

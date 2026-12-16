@@ -2,6 +2,8 @@ cff-version: 1.2.0
 title: "Scaling Laws for Autoresearch Agents"
 message: "If you use this codebase or trajectory corpus, please cite the accompanying paper."
 type: software
+version: "1.2.0"
+date-released: "2026-12-16"
 license: MIT
 repository-code: "https://github.com/MasterZhou1/autoresearch-scaling"
 url: "https://nonlinearity.net/autoresearch-scaling"
@@ -36,6 +38,7 @@ preferred-citation:
   title: "Scaling Laws for Autoresearch Agents"
   year: 2026
   month: 12
+  doi: "10.5281/zenodo.25282241"
   url: "https://nonlinearity.net/autoresearch-scaling/paper.pdf"
   authors:
     - family-names: Zhou

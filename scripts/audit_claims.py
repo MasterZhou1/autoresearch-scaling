@@ -2,8 +2,10 @@
 """Audit headline corpus, Depth, Reach, Evaluator Noise, and Width claims from the HF release.
 
 Computes exact run counts, paired win ratios, exact two-sided sign-flip p-values, and
-paired bootstrap confidence intervals directly from `manifest/runs.parquet` and
-`manifest/experiments.parquet` in `MasterZhou/autoresearch-scaling` (rev `v1.0`).
+paired bootstrap confidence intervals from `manifest/runs.parquet` and
+`manifest/experiments.parquet` in `MasterZhou/autoresearch-scaling` (rev `v1.0`),
+together with `data/telemetry_common100.csv` (the 100-log common-suite rescore of
+`telemetry-width` `best_code.py` on seeds `900001-900100`).
 
 Usage:
     python scripts/audit_claims.py --data data/hf_dataset
@@ -225,26 +227,43 @@ def run_audit(data_dir: Path) -> None:
         f"Opus={(cb_o['start_score'] - cb_o['best_search_score']).mean():+.1f} cyc\n"
     )
 
-    print("=== 5. Evaluator Noise Mirage (VLIW noise-floor-kernel, n=8/arm) ===")
+    print("=== 5. Evaluator Noise Degradation (VLIW noise-floor-kernel, n=8/arm) ===")
+    print("  (Manifest `best_search_score` = best true candidate generated; `best_sealed_score` = true score of final noisy incumbent.")
+    print("   Full noisy perceived search curves for Fig. 8a live in each run's `rounds.jsonl`.)")
     nf = runs[runs["stage"] == "noise-floor-kernel"].copy()
     nf["sigma"] = nf["run_id"].str.extract(r"nf(\d+)-").astype(int)
+    base_sealed = float(nf[nf["sigma"] == 0]["best_sealed_score"].mean())
     for sig, grp in nf.groupby("sigma"):
-        perceived = grp["best_search_score"].mean()
-        sealed = grp["best_sealed_score"].mean()
-        print(f"  sigma={sig:2d} cyc (n={len(grp)}): perceived={perceived:7.1f} cyc | sealed_true={sealed:7.1f} cyc | mirage={sealed - perceived:+6.1f} cyc")
+        best_true_gen = grp["best_search_score"].mean()
+        final_sealed = grp["best_sealed_score"].mean()
+        print(
+            f"  sigma={sig:2d} cyc (n={len(grp)}): best_true_gen={best_true_gen:7.1f} cyc | "
+            f"final_incumbent_true={final_sealed:7.1f} cyc ({final_sealed - base_sealed:+5.1f} vs s=0) | "
+            f"missed_within_run={final_sealed - best_true_gen:+5.1f} cyc"
+        )
     print()
 
     print("=== 6. Width: Hard-Edge 1/N Fits & Held-Out Verification ===")
     vliw_hold = runs[runs["stage"] == "width-holdout-vliw"]["best_search_score"].to_numpy(dtype=float)
+    # Combined 32-session S=30 VLIW pool (Table E1: 16 p1-vliw at r30 + 16 width-holdout-vliw)
+    p1_ids = set(runs[(runs["stage"] == "p1-vliw") & (runs["mechanism"] == "independent")]["run_id"])
+    p1_r30 = (
+        exps[(exps["stage"] == "p1-vliw") & (exps["run_id"].isin(p1_ids)) & (exps["round"] <= 30)]
+        .sort_values("round")
+        .groupby("run_id")["best_after"]
+        .last()
+        .to_numpy(dtype=float)
+    )
+    vliw_32 = np.concatenate([p1_r30, vliw_hold])
     tel_w = runs[runs["stage"] == "telemetry-width"]["best_sealed_score"].to_numpy(dtype=float)
     ns = np.array([1, 2, 4, 8, 16], dtype=int)
 
-    ns_f, v_bon = exact_best_of_n(vliw_hold, ns, lower_is_better=True)
-    v_rec = fit_width_hard_edge(ns_f, v_bon, lower_is_better=True, fixed_reciprocal=True)
-    v_log = fit_width_log_linear(ns_f, v_bon, lower_is_better=True)
+    ns_32, v32_bon = exact_best_of_n(vliw_32, np.arange(1, 33, dtype=int), lower_is_better=True)
+    v32_rec = fit_width_hard_edge(ns_32, v32_bon, lower_is_better=True, fixed_reciprocal=True)
+    v32_log = fit_width_log_linear(ns_32, v32_bon, lower_is_better=True)
     print(
         f"  VLIW held-out 16 sessions: min={vliw_hold.min():.0f} cyc (0/16 < 1,095) | "
-        f"1/N edge={v_rec.edge:.1f} (RMSE {v_rec.rmse:.2f} vs log-lin {v_log.rmse:.2f})"
+        f"combined 32-session 1/N edge={v32_rec.edge:.1f} (Table E1: 1,099.4; RMSE {v32_rec.rmse:.2f} vs log-lin {v32_log.rmse:.2f})"
     )
 
     ns_f, t_bon = exact_best_of_n(tel_w, ns, lower_is_better=True)
@@ -252,21 +271,18 @@ def run_audit(data_dir: Path) -> None:
     t_free = fit_width_hard_edge(ns_f, t_bon, lower_is_better=True, fixed_reciprocal=False)
     t_log = fit_width_log_linear(ns_f, t_bon, lower_is_better=True)
     print(
-        f"  Telemetry 16 sessions (HF per-run sealed, 5 N pts): min={tel_w.min():.1f} B | "
+        f"  Telemetry 16 sessions (HF 64-log per-run sealed, 5 N pts): min={tel_w.min():.1f} B | "
         f"free edge={t_free.edge:.1f} B (alpha={t_free.alpha:.2f}, RMSE {t_free.rmse:.2f}) | "
         f"1/N edge={t_rec.edge:.1f} B (RMSE {t_rec.rmse:.2f} vs log-lin {t_log.rmse:.2f})"
     )
-    # Table E1 common 100-log sealed evaluation of tw-1..16 at S=30 across full N=1..16:
-    tel_common_100 = np.array([
-        7530.6, 7146.6, 7125.4, 7481.3, 7433.5, 7410.4, 7303.2, 7388.6,
-        7320.6, 7535.9, 7148.9, 7404.4, 7304.8, 7163.6, 7149.0, 7457.3,
-    ])
-    ns_all = np.arange(1, 17, dtype=int)
+    tel_c100_path = REPO / "data" / "telemetry_common100.csv"
+    tel_common_100 = pd.read_csv(tel_c100_path)["common100_sealed_bytes"].to_numpy(dtype=float)
+    ns_all = np.arange(1, len(tel_common_100) + 1, dtype=int)
     ns_all_f, tc_bon = exact_best_of_n(tel_common_100, ns_all, lower_is_better=True)
     tc_free = fit_width_hard_edge(ns_all_f, tc_bon, lower_is_better=True, fixed_reciprocal=False)
     tc_log = fit_width_log_linear(ns_all_f, tc_bon, lower_is_better=True)
     print(
-        f"  Telemetry 16 sessions (100-log common suite, N=1..16, Table E1): min={tel_common_100.min():.1f} B | "
+        f"  Telemetry 16 sessions (100-log common suite from data/telemetry_common100.csv, Table E1): min={tel_common_100.min():.1f} B | "
         f"free edge={tc_free.edge:.1f} B (alpha={tc_free.alpha:.2f}, RMSE {tc_free.rmse:.2f} vs log-lin {tc_log.rmse:.2f})"
     )
 

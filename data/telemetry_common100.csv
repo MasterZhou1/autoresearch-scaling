@@ -1,0 +1,17 @@
+run_id,stage,model,round,suite_logs,seed_range,common100_sealed_bytes
+tw-1,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7530.6
+tw-2,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7146.6
+tw-3,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7125.4
+tw-4,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7481.3
+tw-5,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7433.5
+tw-6,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7410.4
+tw-7,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7303.2
+tw-8,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7388.6
+tw-9,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7320.6
+tw-10,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7535.9
+tw-11,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7148.9
+tw-12,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7404.4
+tw-13,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7304.8
+tw-14,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7163.6
+tw-15,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7149.0
+tw-16,telemetry-width,claude-haiku-5-5,30,100,900001-900100,7457.3

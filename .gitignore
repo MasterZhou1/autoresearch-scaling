@@ -11,7 +11,9 @@ dist/
 .venv/
 venv/
 .DS_Store
-data/
+data/*
+!data/wang_solo_scores.csv
+!data/telemetry_common100.csv
 runs/
 *.log
 eval_seeds.json
