@@ -249,9 +249,11 @@ def run_audit(data_dir: Path) -> None:
 
     ns_f, t_bon = exact_best_of_n(tel_w, ns, lower_is_better=True)
     t_rec = fit_width_hard_edge(ns_f, t_bon, lower_is_better=True, fixed_reciprocal=True)
+    t_free = fit_width_hard_edge(ns_f, t_bon, lower_is_better=True, fixed_reciprocal=False)
     t_log = fit_width_log_linear(ns_f, t_bon, lower_is_better=True)
     print(
         f"  Telemetry 16 sessions:     min={tel_w.min():.1f} B | "
+        f"free edge={t_free.edge:.1f} B (alpha={t_free.alpha:.2f}, RMSE {t_free.rmse:.2f}) | "
         f"1/N edge={t_rec.edge:.1f} B (RMSE {t_rec.rmse:.2f} vs log-lin {t_log.rmse:.2f})"
     )
 
