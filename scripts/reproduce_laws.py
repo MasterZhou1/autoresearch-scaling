@@ -133,10 +133,10 @@ def reproduce_from_parquet(data_dir: Path) -> dict:
     w_log = fit_width_log_linear(ns_f, bon, lower_is_better=True)
     w_gauss = gaussian_best_of_n(solo_final, ns, lower_is_better=True)
 
-    # Compare 2-agent sharing teams against exact independent best-of-2 at round 120
+    # Compare 2-agent sharing teams (pt-a1/pt-a2 .. pt-f1/pt-f2) against exact independent best-of-2
     team_groups: dict[str, list[float]] = {}
     for rid, rows in shared_team.items():
-        t_id = rid.rsplit("-", 1)[0] if "-" in rid else rid[:4]
+        t_id = rid[:-1] if rid and rid[-1].isdigit() else rid
         team_groups.setdefault(t_id, []).append(float(rows[-1]["best_after"]))
     team_bests = [min(vals) for vals in team_groups.values()]
 

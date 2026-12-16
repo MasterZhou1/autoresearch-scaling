@@ -28,7 +28,8 @@ Why does extra compute sometimes drive steady scientific progress and sometimes 
 | Artifact | What it is | Link |
 |---|---|---|
 | **Paper** | Full technical report (PDF, 45 pp.) | [`paper.pdf`](paper.pdf) / [Project Page](https://nonlinearity.net/autoresearch-scaling) |
-| **Code** | Fixed harness, 4 controlled tasks, scaling-law estimators | This repository |
+| **Audit Map & Prompts** | Claim-to-evidence index ($p$-values, CIs, cohorts) and verbatim harness/intervention prompts | [`docs/claim-evidence-map.md`](docs/claim-evidence-map.md) / [`docs/prompts.md`](docs/prompts.md) |
+| **Code & Scripts** | Fixed harness, 4 controlled tasks, scaling-law estimators, claim audit & figure scripts | This repository |
 | **Data** | 1,473 controlled runs, full scrubbed transcripts, best code (2.86 GB, rev `v1.0`) | [Hugging Face](https://huggingface.co/datasets/MasterZhou/autoresearch-scaling) |
 | **Viewer** | 18 curated trajectories with synchronized charts and Python diffs | [Trajectory Viewer](https://nonlinearity.net/autoresearch-scaling/trajectories/) |
 
@@ -41,11 +42,13 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Download the pinned `v1.0` Parquet manifests (~7 MB, all 1,473 study runs and 52,875 experiments) and reproduce the headline Depth, Reach, and Width fits:
+Download the pinned `v1.0` Parquet manifests (~7 MB, all 1,473 study runs and 52,875 experiments) and reproduce the headline Depth, Reach, and Width fits, paired statistical audit, and core scaling figures:
 
 ```bash
 python scripts/download_dataset.py --out data/hf_dataset --subset manifest
 python scripts/reproduce_laws.py --data data/hf_dataset
+python scripts/audit_claims.py --data data/hf_dataset
+python scripts/figures/reproduce_figures.py --data data/hf_dataset --out outputs/figures
 ```
 
 You can also run `python scripts/reproduce_laws.py --download` to fetch automatically, or `python scripts/reproduce_laws.py --demo` for an offline synthetic verification.
@@ -80,11 +83,12 @@ For budget planning, a 30-round Claude Haiku 5.5 VLIW session costs roughly **US
 ```text
 autoresearch-scaling/
 ├── paper.pdf   # Full technical report (direct PDF)
+├── docs/       # Claim-to-evidence audit map (claim-evidence-map.md) and verbatim harness/intervention prompts (prompts.md)
 ├── ars/        # Minimal fixed autoresearch harness (controller, runners, workspace, journal, mechanisms, noise, audit)
 ├── tasks/      # Controlled benchmarks and exact verifiers: vliw (+ variants), ahc014, telemetry, nanochat
 ├── vendor/     # Pinned upstream Anthropic VLIW take-home and Karpathy's autoresearch baselines
 ├── analysis/   # Standalone Depth, Reach, and Width scaling-law estimators and run-journal summarizer
-├── scripts/    # Dataset downloader (pinned to HF v1.0) and headline scaling-law reproduction CLI
+├── scripts/    # Dataset downloader (HF v1.0), scaling-law reproduction, claim audit, and figure scripts (scripts/figures/)
 ├── tests/      # Self-contained offline pytest suite for task judges, noise injection, harness modules, and fits
 └── assets/     # Paper teaser and framework figures
 ```
