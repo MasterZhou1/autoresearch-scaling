@@ -98,13 +98,14 @@ The single-GPU `nanochat` training task builds directly on Andrej Karpathy's [`a
 ## Citation
 
 ```bibtex
-@misc{zhou2026autoresearchscaling,
-  title        = {Scaling Laws for Autoresearch Agents},
-  author       = {Zhou, Yufa and Zhang, Zeyi and Chen, Hao Mark and Li, Yu and
-                  Shi, Zhiyi and Chan, Kwan Kin and Mao, Yu and Zhang, Anru R.},
-  year         = {2026},
-  month        = dec,
-  howpublished = {Preprint, \url{https://nonlinearity.net/autoresearch-scaling}},
-  url          = {https://github.com/MasterZhou1/autoresearch-scaling}
+@techreport{zhou2026autoresearchscaling,
+  author      = {Zhou, Yufa and Zhang, Zeyi and Chen, Hao Mark and Li, Yu and
+                 Shi, Zhiyi and Chan, Kwan Kin and Mao, Yu and Zhang, Anru R.},
+  title       = {Scaling Laws for Autoresearch Agents},
+  institution = {Nonlinearity},
+  type        = {Technical Report},
+  year        = {2026},
+  month       = dec,
+  url         = {https://nonlinearity.net/autoresearch-scaling}
 }
 ```
