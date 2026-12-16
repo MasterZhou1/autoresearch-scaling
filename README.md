@@ -59,7 +59,7 @@ python -m ars.worker --task vliw --state worker_state
 python -m ars.controller SPEC.json --workers http://127.0.0.1:PORT
 ```
 
-For budget planning, a 30-round Claude Haiku 5.5 VLIW session costs roughly **$6** at provider list rates (the full 1,473-run controlled corpus totaled $11.8k in list-price spend across priced models).
+For budget planning, a 30-round Claude Haiku 5.5 VLIW session costs roughly **USD 6** at provider list rates (the full 1,473-run controlled corpus totaled USD 11.8k in list-price spend across priced models).
 
 ---
 
