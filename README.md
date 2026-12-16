@@ -13,6 +13,7 @@
 [![Paper](https://img.shields.io/badge/Paper-PDF-1F4E79?style=flat-square)](paper.pdf)
 [![Project Page](https://img.shields.io/badge/Project_Page-nonlinearity.net-2C5282?style=flat-square)](https://nonlinearity.net/autoresearch-scaling)
 [![Dataset](https://img.shields.io/badge/Dataset-Hugging_Face-374151?style=flat-square)](https://huggingface.co/datasets/MasterZhou/autoresearch-scaling)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25282241-1E3A5F?style=flat-square)](https://doi.org/10.5281/zenodo.25282241)
 [![License](https://img.shields.io/badge/License-MIT-4B5563?style=flat-square)](LICENSE)
 
 <br>
@@ -31,6 +32,7 @@ Why does extra compute sometimes drive steady scientific progress and sometimes 
 | **Audit Map & Prompts** | Claim-to-evidence index ($p$-values, CIs, cohorts) and verbatim harness/intervention prompts | [`docs/claim-evidence-map.md`](docs/claim-evidence-map.md) / [`docs/prompts.md`](docs/prompts.md) |
 | **Code & Scripts** | Fixed harness, 4 controlled tasks, scaling-law estimators, claim audit & figure scripts | This repository |
 | **Data** | 1,473 controlled runs, full scrubbed transcripts, best code (2.86 GB, rev `v1.0`) | [Hugging Face](https://huggingface.co/datasets/MasterZhou/autoresearch-scaling) |
+| **Archive DOI** | Permanent CERN Zenodo snapshot (`v1.0.0`, Dec 16, 2026) | [`10.5281/zenodo.25282241`](https://doi.org/10.5281/zenodo.25282241) |
 | **Viewer** | 18 curated trajectories with synchronized charts and Python diffs | [Trajectory Viewer](https://nonlinearity.net/autoresearch-scaling/trajectories/) |
 
 ## Quick Start

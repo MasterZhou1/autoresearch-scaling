@@ -5,6 +5,7 @@ type: software
 license: MIT
 repository-code: "https://github.com/MasterZhou1/autoresearch-scaling"
 url: "https://nonlinearity.net/autoresearch-scaling"
+doi: "10.5281/zenodo.25282241"
 authors:
   - family-names: Zhou
     given-names: Yufa
