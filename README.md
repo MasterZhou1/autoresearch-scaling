@@ -129,7 +129,7 @@ The single-GPU `nanochat` training task builds directly on Andrej Karpathy's [`a
   type        = {Technical Report},
   year        = {2026},
   month       = dec,
-  doi         = {10.5281/zenodo.25282241},
-  url         = {https://nonlinearity.net/autoresearch-scaling}
+  url         = {https://nonlinearity.net/autoresearch-scaling/},
+  note        = {Code and artifact archive: https://doi.org/10.5281/zenodo.25282241}
 }
 ```
