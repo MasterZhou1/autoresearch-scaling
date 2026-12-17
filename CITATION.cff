@@ -38,8 +38,9 @@ preferred-citation:
   title: "Scaling Laws for Autoresearch Agents"
   year: 2026
   month: 12
-  doi: "10.5281/zenodo.25282241"
-  url: "https://nonlinearity.net/autoresearch-scaling/paper.pdf"
+  url: "https://nonlinearity.net/autoresearch-scaling/"
+  institution:
+    name: "Nonlinearity"
   authors:
     - family-names: Zhou
       given-names: Yufa
